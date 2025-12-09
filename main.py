@@ -40,7 +40,7 @@ def initialize():
     if exterior == 1:
         socket.connect("tcp://172.21.0.2:30255")
     else:
-        socket.conect("tcp://172.21.5.46:5555")
+        socket.connect("tcp://172.21.5.43:5555")
 
 
     mac = netifaces.ifaddresses("wlP1p1s0")[17][0]['addr']
@@ -66,9 +66,8 @@ def initialize():
     lon = 0
     audio = int(input("Enter how many audio fluxes you want to send: "))
     video = int(input("Enter how many video fluxes you want to send: "))
-    #data = input("Enter how many data fluxes you want to send: ")
-    totalThroughput = audio*2000000 + audio*100000 # + data
-    print("in total you want to send:\n ",audio," audio fluxes\n ", video, " video fluxes\n") #, data, " data fluxes")
+    totalThroughput = audio*2000000 + audio*100000
+    print("in total you want to send:\n ",audio," audio fluxes\n ", video, " video fluxes\n")
     print("in total: ", totalThroughput/1000000, " Mbps")
     origin = int(input("Enter origin "))
     destination = int(input("Enter destination: "))
@@ -306,21 +305,18 @@ def main_loop():
                 print("FEC replied:", decoded)
             except zmq.Again:
                 pass
-            #socket2.send_json("yeyeyeyeye")
         try:
-            while True:
-                msg = senderQueue.get_nowait()
-                socket.send_json(msg)
+            msg = senderQueue2.get_nowait()
+            socket2.send(msg)
         except queue.Empty:
-            continue
+            pass
+
         try:
-            while True:
-                msg = senderQueue2.get_nowait()
-                socket2.send(msg)
-                ptiny("SENDED MESSAGE FROM QUEUE")
+            msg = senderQueue.get_nowait()
+            socket.send_json(msg)
         except queue.Empty:
-            print("QUEUE_2_EMPTY")
-            continue
+            pass
+
 
 if __name__ == "__main__":
     initialize()
