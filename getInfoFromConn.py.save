@@ -1,0 +1,61 @@
+import time
+from pyroute2 import IPRoute
+import math
+import subprocess
+from pyroute2.iwutil import IW
+from pyroute2.netlink import NLM_F_REQUEST
+from pyroute2.netlink import NLM_F_DUMP
+from pyroute2.netlink.nl80211 import nl80211cmd
+from pyroute2.netlink.nl80211 import NL80211_NAMES
+ifname = "wlP1p1s0"
+iw = IW()
+ip = IPRoute()
+ifindex = ip.link_lookup(ifname=ifname)[0]
+ip.close()
+print("yes")
+stations = iw.get_stations(ifindex)
+print(stations)
+for station in stations:
+    attrs = dict(station["attrs"])
+    print("\n\n uouo \n\n")
+    print(attrs)
+    print("\n\n")
+    info = dict(attrs.get('NL80211_ATTR_STA_INFO')['attrs'])
+    print("BSSID:", attrs.get("NL80211_ATTR_MAC"))
+    print("Signal (dBm):", info.get('NL80211_STA_INFO_SIGNAL'))
+    print("TX bitrate:", dict(info.get('NL80211_STA_INFO_TX_BITRATE')).get('NL80211_RATE_INFO_BITRATE')
+    print("RX bitrate:", info.get('NL80211_STA_INFO_RX_BITRATE'))
+    print("Bytes transmitted:", info.get('NL80211_STA_INFO_TX_BYTES'))
+    print("Bytes received:", info.get('NL80211_STA_INFO_RX_BYTES'))
+#print(stations['attrs'])
+"""
+STA_info = {
+    "bssid": stations['attrs']['NL80211_ATTR_STA_INFO']
+"""
+"""
+msg = nl80211cmd()
+msg['cmd'] = NL80211_NAMES['NL80211_CMD_GET_SCAN']
+msg['attrs'] = [['NL80211_ATTR_IFINDEX', ifindex]]
+
+scan_dump = iw.nlm_request(
+    msg, msg_type=iw.prid, msg_flags=NLM_F_REQUEST | NLM_F_DUMP
+)
+currentPower = 0
+station_info = []
+print(scan_dump)
+for network in scan_dump:
+    for attr in network['attrs']:
+        if attr[0] == 'NL80211_ATTR_BSS':
+            bss = dict(attr[1]['attrs'])
+            if bss['NL80211_BSS_INFORMATION_ELEMENTS']['SSID'].decode("utf-8") == targetSSID:
+                if bss['NL80211_BSS_FREQUENCY'] == currentFreq and bss['NL80211_BSS_BSSID'] == currentBSSID:
+                    currentPower = math.pow(10,bss['NL80211_BSS_SIGNAL_MBM']['SIGNAL_STRENGTH']['VALUE']/10)/1000
+                current_station = {
+                    "bssid": bss['NL80211_BSS_BSSID'],
+                    "signal_strength": bss['NL80211_BSS_SIGNAL_MBM']['SIGNAL_STRENGTH']['VALUE'],
+                    "signal_relation_to_current_one": 0
+                }
+                station_info.append(current_station)
+for sta in station_info:
+    sta['signal_relation_to_current_one'] = math.pow(10,sta['signal_strength']/10)/1000/currentPower
+"""
